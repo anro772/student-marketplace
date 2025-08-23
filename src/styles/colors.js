@@ -1,112 +1,160 @@
-// Violet Bloom Theme - TweakCN inspired color palette
+// 🎨 MODERN DESIGN SYSTEM COLORS
+// Complete redesign with design thinking principles
+import { designSystem } from './designSystem';
+
+const { palette, gradients, shadows } = designSystem;
+
+// 🌙 UNIFIED DARK THEME (Default)
 export const colors = {
-  // Core violet bloom colors
-  background: '#FAFAFA', // Soft white background
-  foreground: '#0F0F23', // Deep violet-black text
-  card: '#FFFFFF',
-  cardForeground: '#0F0F23',
-  popover: '#FFFFFF',
+  // Core backgrounds
+  background: palette.neutrals.darkest,    // #13131A
+  surface: palette.neutrals.darker,        // #1A1A23  
+  elevated: palette.neutrals.dark,         // #20202C
+  overlay: palette.neutrals.medium,        // #2B2B38
   
-  // Primary violet gradients
-  primary: '#8B5CF6', // Main violet
-  primaryLight: '#A78BFA', // Lighter violet
-  primaryDark: '#7C3AED', // Darker violet
-  primaryForeground: '#FFFFFF',
+  // Card & component backgrounds
+  card: palette.neutrals.darker,
+  input: palette.neutrals.dark,
+  border: palette.neutrals.medium,
+  divider: palette.neutrals.light,
   
-  // Secondary colors
-  secondary: '#F1F5F9',
-  secondaryForeground: '#1E293B',
+  // Brand colors
+  primary: palette.brand[500],     // #8B5CF6
+  primaryLight: palette.brand[400], // #A176FF
+  primaryDark: palette.brand[600],  // #7C3AED
+  primaryForeground: palette.text.primary,
   
-  // Muted colors
-  muted: '#F8FAFC',
-  mutedForeground: '#64748B',
+  // Accent colors
+  accent: palette.accent.pink[500],      // #EC4899
+  accentLight: palette.accent.pink[400], // #F472B6
+  accentForeground: palette.text.primary,
   
-  // Accent colors - complementary to violet
-  accent: '#E879F9', // Bright magenta
-  accentLight: '#F3E8FF', // Very light violet
-  accentForeground: '#7C3AED',
+  // State colors
+  success: palette.accent.emerald[500],    // #10B981
+  successLight: palette.accent.emerald[400], // #34D399
+  warning: palette.accent.amber[500],      // #F59E0B
+  warningLight: palette.accent.amber[400], // #FBBF24
+  error: palette.accent.red[500],          // #EF4444
+  errorLight: palette.accent.red[400],     // #F87171
+  info: palette.accent.blue[500],          // #3B82F6
+  infoLight: palette.accent.blue[400],     // #60A5FA
   
-  // Status colors
-  success: '#10B981', // Emerald
-  warning: '#F59E0B', // Amber
-  destructive: '#EF4444', // Red
-  destructiveForeground: '#FFFFFF',
+  // Legacy compatibility
+  destructive: palette.accent.red[500],
+  destructiveForeground: palette.text.primary,
+  secondary: palette.neutrals.dark,
+  secondaryForeground: palette.text.secondary,
+  muted: palette.neutrals.medium,
+  mutedForeground: palette.text.tertiary,
+  ring: palette.brand[500],
   
-  // UI elements
-  border: '#E2E8F0',
-  input: '#F8FAFC',
-  ring: '#8B5CF6',
+  // Text hierarchy
+  text: {
+    primary: palette.text.primary,     // #F8F9FA - Headlines
+    secondary: palette.text.secondary, // #E9ECEF - Body text
+    tertiary: palette.text.tertiary,   // #ADB5BD - Supporting
+    disabled: palette.text.quaternary, // #6C757D - Disabled
+    inverse: palette.text.inverse,     // #212529 - On light bg
+    white: '#FFFFFF',
+    accent: palette.brand[400],        // Brand colored text
+    muted: palette.text.tertiary,     // Legacy compatibility
+    light: palette.text.quaternary,   // Legacy compatibility
+    violet: palette.brand[400],       // Legacy compatibility
+  },
   
-  // Enhanced gradients for violet bloom theme
+  // Enhanced gradients system
   gradients: {
-    // Main violet gradients
-    primary: ['#8B5CF6', '#7C3AED'], // Purple gradient
-    primaryLight: ['#A78BFA', '#8B5CF6'], // Light purple
-    primaryDark: ['#7C3AED', '#6D28D9'], // Dark purple
-    
-    // Complementary gradients
-    secondary: ['#EC4899', '#F97316'], // Pink to orange
-    accent: ['#E879F9', '#C084FC'], // Bright magenta gradient
-    rose: ['#F43F5E', '#E11D48'], // Rose gradient
-    
-    // Utility gradients
-    success: ['#10B981', '#34D399'], // Emerald
-    warning: ['#F59E0B', '#FBBF24'], // Amber
-    danger: ['#EF4444', '#F87171'], // Red
-    info: ['#3B82F6', '#60A5FA'], // Blue
+    // Brand gradients
+    primary: gradients.brand.primary,     // [#A176FF, #7C3AED]
+    brand: gradients.brand.vibrant,       // [#A176FF, #EC4899]
+    brandSubtle: gradients.brand.subtle,  // [#8B5CF6, #6D28D9]
     
     // Background gradients
-    light: ['#F8FAFC', '#F1F5F9'], // Very light
-    dark: ['#1E293B', '#0F172A'], // Dark theme
+    background: gradients.backgrounds.app,      // Dark to darker
+    surface: gradients.backgrounds.card,        // Card gradients
+    elevated: gradients.backgrounds.elevated,   // Elevated surfaces
     
-    // Special effects
-    glassmorphism: ['rgba(255, 255, 255, 0.25)', 'rgba(255, 255, 255, 0.05)'],
-    glassDark: ['rgba(139, 92, 246, 0.25)', 'rgba(139, 92, 246, 0.05)'], // Violet glass
-    glassAccent: ['rgba(232, 121, 249, 0.25)', 'rgba(232, 121, 249, 0.05)'], // Magenta glass
+    // State gradients
+    success: gradients.accents.success,   // [#34D399, #059669]
+    warning: gradients.accents.warning,   // [#FBBF24, #D97706]
+    error: gradients.accents.error,       // [#F87171, #DC2626]
+    danger: gradients.accents.error,      // Legacy compatibility
+    info: gradients.accents.info,         // [#60A5FA, #2563EB]
     
-    // Bloom effects
-    bloom: ['#8B5CF6', '#E879F9', '#F43F5E'], // Violet bloom
-    bloomDark: ['#7C3AED', '#C084FC', '#E11D48'], // Dark bloom
-    rainbow: ['#8B5CF6', '#E879F9', '#F43F5E', '#F59E0B', '#10B981'], // Full spectrum
+    // Accent gradients
+    accent: [palette.accent.pink[400], palette.accent.pink[600]], // Pink gradient
+    emerald: gradients.accents.success,
+    rose: [palette.accent.red[400], palette.accent.red[600]],
+    
+    // Glass morphism effects
+    glass: gradients.glass.light,         // Light glass
+    glassmorphism: gradients.glass.light, // Legacy compatibility
+    glassDark: gradients.glass.dark,      // Brand glass
+    glassAccent: gradients.glass.accent,  // Accent glass
+    
+    // Overlay gradients
+    overlay: gradients.overlays.subtle,   // Subtle overlays
+    overlayStrong: gradients.overlays.strong, // Strong overlays
+    
+    // Legacy compatibility gradients
+    primaryLight: [palette.brand[400], palette.brand[500]],
+    primaryDark: [palette.brand[600], palette.brand[700]],
+    secondary: [palette.neutrals.medium, palette.neutrals.light],
+    light: [palette.neutrals.lighter, palette.neutrals.light],
+    dark: [palette.neutrals.darker, palette.neutrals.darkest],
+    
+    // Special bloom effects
+    bloom: [palette.brand[400], palette.accent.pink[500], palette.accent.red[400]], // Multi-color bloom
+    bloomDark: [palette.brand[600], palette.accent.pink[600], palette.accent.red[600]], // Darker bloom
+    rainbow: [palette.brand[400], palette.accent.blue[400], palette.accent.emerald[400], palette.accent.amber[400], palette.accent.pink[400]], // Full spectrum
   },
   
-  // Text colors with violet theme
-  text: {
-    primary: '#0F0F23', // Deep violet-black
-    secondary: '#475569', // Slate
-    muted: '#64748B', // Slate 500
-    light: '#94A3B8', // Slate 400
-    accent: '#8B5CF6', // Primary violet
-    white: '#FFFFFF',
-    violet: '#7C3AED', // Dark violet for highlights
-  },
-  
-  // Enhanced shadows for depth
+  // Enhanced shadows system
   shadows: {
-    xs: '0px 1px 2px 0px rgba(139, 92, 246, 0.05)',
-    sm: '0px 1px 3px 0px rgba(139, 92, 246, 0.1), 0px 1px 2px 0px rgba(139, 92, 246, 0.06)',
-    md: '0px 4px 6px -1px rgba(139, 92, 246, 0.1), 0px 2px 4px -1px rgba(139, 92, 246, 0.06)',
-    lg: '0px 10px 15px -3px rgba(139, 92, 246, 0.1), 0px 4px 6px -2px rgba(139, 92, 246, 0.05)',
-    xl: '0px 20px 25px -5px rgba(139, 92, 246, 0.1), 0px 10px 10px -5px rgba(139, 92, 246, 0.04)',
-    '2xl': '0px 25px 50px -12px rgba(139, 92, 246, 0.25)',
-    bloom: '0px 0px 50px 0px rgba(139, 92, 246, 0.3)', // Glowing effect
-    accent: '0px 0px 30px 0px rgba(232, 121, 249, 0.4)', // Magenta glow
+    // Standard shadow levels
+    xs: shadows.xs,
+    sm: shadows.sm,
+    md: shadows.md,
+    lg: shadows.lg,
+    xl: shadows.xl,
+    '2xl': shadows.xl,
+    
+    // Colored glows
+    bloom: shadows.glows.brand,
+    accent: shadows.glows.success,
+    brand: shadows.glows.brand,
+    error: shadows.glows.error,
   },
   
   // Animation and interaction colors
   glitch: {
-    primary: '#8B5CF6', // Main violet
-    secondary: '#E879F9', // Bright magenta
-    accent: '#F43F5E', // Rose
-    error: '#EF4444', // Red for glitch effect
+    primary: palette.brand[400],        // #A176FF
+    secondary: palette.accent.pink[400], // #F472B6
+    accent: palette.accent.red[400],    // #F87171
+    error: palette.accent.red[500],     // #EF4444
   },
   
-  // Chart colors with violet theme
+  // Chart colors with modern palette
   chart: {
-    1: '#8B5CF6', // Primary violet
-    2: '#E879F9', // Magenta
-    3: '#F43F5E', // Rose
-    4: '#F59E0B', // Amber
-    5: '#10B981', // Emerald
+    1: palette.brand[400],           // #A176FF
+    2: palette.accent.pink[400],     // #F472B6
+    3: palette.accent.blue[400],     // #60A5FA
+    4: palette.accent.amber[400],    // #FBBF24
+    5: palette.accent.emerald[400],  // #34D399
   },
 };
+
+// Export design system for advanced usage
+export { designSystem };
+
+// Legacy exports for compatibility
+export const lightColors = {
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  text: {
+    primary: '#212529',
+    secondary: '#6C757D',
+  }
+};
+
+export const darkColors = colors; // Current colors are dark by default

@@ -1,13 +1,20 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { ActivityIndicator, View, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-// import { colors } from '../styles/colors';
 import { BlurView } from 'expo-blur';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withTiming,
+  interpolate,
+} from 'react-native-reanimated';
 
 // Auth Screens
 import LoginScreen from '../screens/auth/LoginScreen';
@@ -24,6 +31,64 @@ const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 const AuthStack = createStackNavigator();
 
+// 🎨 Modern Animated Tab Bar Icon Component
+const AnimatedTabIcon = ({ focused, iconName, color, colors }) => {
+  const scale = useSharedValue(focused ? 1 : 0.9);
+  const glowOpacity = useSharedValue(focused ? 1 : 0);
+
+  React.useEffect(() => {
+    scale.value = withSpring(focused ? 1.1 : 1, { damping: 15, stiffness: 300 });
+    glowOpacity.value = withTiming(focused ? 1 : 0, { duration: 200 });
+  }, [focused]);
+
+  const animatedIconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const animatedGlowStyle = useAnimatedStyle(() => ({
+    opacity: glowOpacity.value,
+    shadowOpacity: interpolate(glowOpacity.value, [0, 1], [0, 0.6]),
+  }));
+
+  return (
+    <View style={{
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: 48,
+      height: 48,
+    }}>
+      {/* Animated Background Glow */}
+      {focused && (
+        <Animated.View style={[animatedGlowStyle, {
+          position: 'absolute',
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          shadowColor: colors.primary,
+          shadowOffset: { width: 0, height: 0 },
+          shadowRadius: 12,
+          elevation: 8,
+        }]}>
+          <LinearGradient
+            colors={colors.gradients.brand}
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 24,
+              opacity: 0.15,
+            }}
+          />
+        </Animated.View>
+      )}
+      
+      {/* Icon */}
+      <Animated.View style={animatedIconStyle}>
+        <Ionicons name={iconName} size={24} color={color} />
+      </Animated.View>
+    </View>
+  );
+};
+
 const AuthNavigator = () => {
   return (
     <AuthStack.Navigator
@@ -38,10 +103,12 @@ const AuthNavigator = () => {
 };
 
 const TabNavigator = () => {
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarIcon: ({ focused, color }) => {
           let iconName;
 
           if (route.name === 'Home') {
@@ -55,49 +122,55 @@ const TabNavigator = () => {
           }
 
           return (
-            <View style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              {focused && (
-                <LinearGradient
-                  colors={['#8B5CF6', '#7C3AED']}
-                  style={{
-                    position: 'absolute',
-                    width: 45,
-                    height: 45,
-                    borderRadius: 23,
-                    opacity: 0.2,
-                  }}
-                />
-              )}
-              <Ionicons name={iconName} size={24} color={color} />
-            </View>
+            <AnimatedTabIcon 
+              focused={focused}
+              iconName={iconName}
+              color={color}
+              colors={colors}
+            />
           );
         },
-        tabBarActiveTintColor: '#8B5CF6',
-        tabBarInactiveTintColor: '#9CA3AF',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.text.tertiary,
         tabBarStyle: {
           position: 'absolute',
           bottom: 0,
           left: 0,
           right: 0,
-          elevation: 0,
-          backgroundColor: '#fff',
-          borderTopWidth: 0,
-          height: Platform.OS === 'ios' ? 85 : 65,
-          paddingTop: 10,
-          paddingBottom: Platform.OS === 'ios' ? 25 : 10,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.1,
-          shadowRadius: 10,
+          backgroundColor: colors.surface,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+          height: Platform.OS === 'ios' ? 90 : 70,
+          paddingTop: 8,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
+          paddingHorizontal: 8,
+          // Modern shadows for dark theme
+          shadowColor: colors.background,
+          shadowOffset: { width: 0, height: -8 },
+          shadowOpacity: 0.3,
+          shadowRadius: 16,
+          elevation: 16,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '600',
-          marginTop: 5,
+          marginTop: 4,
+          fontFamily: Platform.OS === 'ios' ? 'System' : 'Roboto',
         },
+        tabBarBackground: () => (
+          <BlurView
+            intensity={80}
+            tint="dark"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              backgroundColor: colors.surface + 'E6', // 90% opacity
+            }}
+          />
+        ),
         headerShown: false,
       })}
     >
@@ -138,8 +211,33 @@ const TabNavigator = () => {
 };
 
 const MainNavigator = () => {
+  const { colors } = useTheme();
+
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: colors.surface,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+          shadowColor: colors.background,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 4,
+        },
+        headerTintColor: colors.text.primary,
+        headerTitleStyle: {
+          fontWeight: '700',
+          fontSize: 18,
+          color: colors.text.primary,
+        },
+        headerBackTitleVisible: false,
+        cardStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
       <Stack.Screen 
         name="MainTabs" 
         component={TabNavigator} 
@@ -151,14 +249,21 @@ const MainNavigator = () => {
         options={{ 
           title: 'Detalii anunț',
           headerTransparent: true,
-          headerTintColor: '#fff',
+          headerTintColor: colors.text.white,
           headerTitleStyle: {
-            fontWeight: 'bold',
+            fontWeight: '700',
+            fontSize: 18,
+            color: colors.text.white,
+            textShadowColor: 'rgba(0,0,0,0.3)',
+            textShadowOffset: { width: 0, height: 1 },
+            textShadowRadius: 3,
           },
           headerBackground: () => (
             <LinearGradient
-              colors={['#8B5CF6', '#A855F7']}
+              colors={colors.gradients.brand}
               style={{ flex: 1 }}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
             />
           ),
         }}
@@ -169,20 +274,65 @@ const MainNavigator = () => {
 
 const AppNavigator = () => {
   const { user, loading } = useAuth();
+  const { colors, isDarkMode } = useTheme();
+
+  // 🎨 Custom Navigation Theme
+  const navigationTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text.primary,
+      border: colors.border,
+      notification: colors.accent,
+    },
+  };
 
   if (loading) {
     return (
-      <LinearGradient
-        colors={['#8B5CF6', '#A855F7']}
-        style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
-      >
-        <ActivityIndicator size="large" color="#fff" />
-      </LinearGradient>
+      <View style={{ 
+        flex: 1, 
+        backgroundColor: colors.background,
+        justifyContent: 'center', 
+        alignItems: 'center' 
+      }}>
+        <LinearGradient
+          colors={colors.gradients.brand}
+          style={{ 
+            width: 120,
+            height: 120,
+            borderRadius: 60,
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginBottom: 24,
+            shadowColor: colors.primary,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.3,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+        >
+          <ActivityIndicator size="large" color={colors.text.white} />
+        </LinearGradient>
+        
+        <Animated.Text
+          style={{
+            fontSize: 18,
+            fontWeight: '600',
+            color: colors.text.secondary,
+            marginTop: 16,
+          }}
+        >
+          Student Market
+        </Animated.Text>
+      </View>
     );
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       {user ? <MainNavigator /> : <AuthNavigator />}
     </NavigationContainer>
   );

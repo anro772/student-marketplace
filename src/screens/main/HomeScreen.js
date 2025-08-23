@@ -38,12 +38,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { supabase } from '../../config/supabase';
-import { colors } from '../../styles/colors';
+import { useTheme } from '../../contexts/ThemeContext';
+import SkeletonCard from '../../components/SkeletonCard';
 
 const { width } = Dimensions.get('window');
 const cardWidth = (width - 45) / 2;
 
 const HomeScreen = ({ navigation }) => {
+  const { colors, isDarkMode } = useTheme();
+  const styles = createStyles(colors);
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -368,17 +371,66 @@ const HomeScreen = ({ navigation }) => {
     );
   };
 
-  if (loading) {
-    return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#3498db" />
+  const SkeletonLoader = () => (
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} backgroundColor={colors.background} />
+      
+      {/* Header Skeleton */}
+      <LinearGradient
+        colors={colors.gradients.bloom}
+        style={styles.header}
+      >
+        <View style={styles.headerContent}>
+          <View>
+            <View style={{ width: 60, height: 16, backgroundColor: colors.text.white + '60', borderRadius: 8, marginBottom: 8 }} />
+            <View style={{ width: 120, height: 28, backgroundColor: colors.text.white + '80', borderRadius: 8 }} />
+          </View>
+          <View style={{ width: 32, height: 32, backgroundColor: colors.text.white + '40', borderRadius: 16 }} />
+        </View>
+        
+        {/* Search Skeleton */}
+        <View style={styles.searchContainer}>
+          <View style={[styles.searchBox, { backgroundColor: colors.card }]}>
+            <View style={{ width: 20, height: 20, backgroundColor: colors.muted, borderRadius: 10 }} />
+            <View style={{ flex: 1, marginLeft: 10, height: 16, backgroundColor: colors.muted, borderRadius: 8 }} />
+          </View>
+        </View>
+      </LinearGradient>
+      
+      {/* Categories Skeleton */}
+      <View style={styles.categoriesSection}>
+        <View style={{ width: 100, height: 20, backgroundColor: colors.muted, borderRadius: 8, marginHorizontal: 20, marginBottom: 15 }} />
+        <View style={styles.categoriesContainer}>
+          {[...Array(4)].map((_, index) => (
+            <View key={index} style={[styles.categoryCard]}>
+              <View style={[styles.categoryGradient, { backgroundColor: colors.secondary }]} />
+              <View style={{ width: 40, height: 12, backgroundColor: colors.muted, borderRadius: 6, marginTop: 6, alignSelf: 'center' }} />
+            </View>
+          ))}
+        </View>
       </View>
-    );
+      
+      {/* Cards Skeleton */}
+      <View style={styles.listContainer}>
+        <View style={styles.row}>
+          <SkeletonCard index={0} />
+          <SkeletonCard index={1} />
+        </View>
+        <View style={styles.row}>
+          <SkeletonCard index={2} />
+          <SkeletonCard index={3} />
+        </View>
+      </View>
+    </View>
+  );
+  
+  if (loading) {
+    return <SkeletonLoader />;
   }
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} backgroundColor={colors.background} />
       
       {/* Animated Header with Violet Bloom */}
       <Animated.View style={headerAnimatedStyle}>
@@ -527,7 +579,7 @@ const HomeScreen = ({ navigation }) => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#3498db']}
+            colors={[colors.primary]}
           />
         }
         ListEmptyComponent={
@@ -570,16 +622,14 @@ const HomeScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.background,
   },
   
   // Header Styles
@@ -597,12 +647,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   greeting: {
-    color: 'rgba(255,255,255,0.8)',
+    color: colors.text.white,
     fontSize: 14,
     fontWeight: '500',
   },
   headerTitle: {
-    color: '#fff',
+    color: colors.text.white,
     fontSize: 28,
     fontWeight: 'bold',
     letterSpacing: -0.5,
@@ -628,7 +678,7 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.95)',
+    backgroundColor: colors.card,
     borderRadius: 25,
     paddingHorizontal: 15,
     height: 50,
@@ -680,7 +730,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   categoryNameActive: {
-    color: '#fff',
+    color: colors.text.white,
   },
   
   // Listing Styles
@@ -697,7 +747,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.glitch.primary,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
@@ -755,7 +805,7 @@ const styles = StyleSheet.create({
   listingTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#fff',
+    color: colors.text.white,
     marginBottom: 8,
     textShadowColor: 'rgba(0,0,0,0.7)',
     textShadowOffset: { width: 0, height: 1 },
@@ -774,7 +824,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   categoryText: {
-    color: '#fff',
+    color: colors.text.white,
     fontSize: 10,
     marginLeft: 4,
     fontWeight: '500',

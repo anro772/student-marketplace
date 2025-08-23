@@ -33,11 +33,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useAuth } from '../../contexts/AuthContext';
-import { colors } from '../../styles/colors';
+import { useTheme } from '../../contexts/ThemeContext';
+import OptimizedParticleSystem from '../../components/OptimizedParticleSystem';
+import AnimatedErrorMessage from '../../components/AnimatedErrorMessage';
 
 const { width, height } = Dimensions.get('window');
 
 const LoginScreen = ({ navigation }) => {
+  const { colors, isDarkMode } = useTheme();
+  const styles = createStyles(colors);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -138,7 +142,7 @@ const LoginScreen = ({ navigation }) => {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} backgroundColor={colors.background} />
       
       {/* Animated Background with Violet Bloom */}
       <LinearGradient
@@ -147,27 +151,8 @@ const LoginScreen = ({ navigation }) => {
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
-        {/* Floating Particles Background */}
-        <Animated.View style={styles.particlesContainer}>
-          {[...Array(6)].map((_, i) => (
-            <Animated.View
-              key={i}
-              entering={FadeInUp.delay(i * 200).springify()}
-              style={[
-                styles.particle,
-                { 
-                  top: `${10 + Math.random() * 80}%`,
-                  left: `${10 + Math.random() * 80}%`,
-                }
-              ]}
-            >
-              <LinearGradient
-                colors={colors.gradients.glassAccent}
-                style={styles.particleGradient}
-              />
-            </Animated.View>
-          ))}
-        </Animated.View>
+        {/* Optimized Floating Particles Background */}
+        <OptimizedParticleSystem particleCount={8} />
 
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
@@ -322,7 +307,7 @@ const LoginScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -421,7 +406,7 @@ const styles = StyleSheet.create({
   },
   subtitleText: {
     fontSize: 16,
-    color: 'rgba(255,255,255,0.8)',
+    color: colors.text.white + '80',
     textAlign: 'center',
     marginBottom: 30,
     fontWeight: '500',
@@ -442,7 +427,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text.primary,
     fontWeight: '500',
-    backgroundColor: 'rgba(255,255,255,0.95)',
+    backgroundColor: colors.input,
   },
   inputIcon: {
     position: 'absolute',
@@ -490,7 +475,7 @@ const styles = StyleSheet.create({
   },
   signupText: {
     fontSize: 16,
-    color: 'rgba(255,255,255,0.8)',
+    color: colors.text.white + '80',
     fontWeight: '500',
   },
   signupLink: {

@@ -7,7 +7,12 @@
       "Bash(npx expo start:*)",
       "Bash(npx expo install:*)",
       "Bash(cp:*)",
-      "Bash(mv:*)"
+      "Bash(mv:*)",
+      "Bash(npm start)",
+      "mcp__ide__getDiagnostics",
+      "Bash(npm run web:*)",
+      "Bash(taskkill:*)",
+      "Bash(node:*)"
     ],
     "deny": [],
     "ask": []

@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { ActivityIndicator, View, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '../styles/colors';
+// import { colors } from '../styles/colors';
 import { BlurView } from 'expo-blur';
 
 // Auth Screens
@@ -61,7 +61,7 @@ const TabNavigator = () => {
             }}>
               {focused && (
                 <LinearGradient
-                  colors={colors.gradients.primary}
+                  colors={['#8B5CF6', '#7C3AED']}
                   style={{
                     position: 'absolute',
                     width: 45,
@@ -75,8 +75,8 @@ const TabNavigator = () => {
             </View>
           );
         },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.text.light,
+        tabBarActiveTintColor: '#8B5CF6',
+        tabBarInactiveTintColor: '#9CA3AF',
         tabBarStyle: {
           position: 'absolute',
           bottom: 0,
@@ -157,7 +157,7 @@ const MainNavigator = () => {
           },
           headerBackground: () => (
             <LinearGradient
-              colors={colors.gradients.purple}
+              colors={['#8B5CF6', '#A855F7']}
               style={{ flex: 1 }}
             />
           ),
@@ -173,7 +173,7 @@ const AppNavigator = () => {
   if (loading) {
     return (
       <LinearGradient
-        colors={colors.gradients.purple}
+        colors={['#8B5CF6', '#A855F7']}
         style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
       >
         <ActivityIndicator size="large" color="#fff" />

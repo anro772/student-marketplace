@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,22 @@ import {
   Dimensions,
   StatusBar,
 } from 'react-native';
+import Animated, {
+  FadeInDown,
+  FadeInUp,
+  ZoomIn,
+  BounceIn,
+  SlideInRight,
+  FlipInEasyX,
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withTiming,
+  withRepeat,
+  withSequence,
+  interpolate,
+  Easing,
+} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -27,6 +43,43 @@ const LoginScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { signIn } = useAuth();
+
+  // Animation values
+  const bloomEffect = useSharedValue(0);
+  const glitchOffset = useSharedValue(0);
+  const logoScale = useSharedValue(0.8);
+  const formOpacity = useSharedValue(0);
+
+  useEffect(() => {
+    // Start entrance animations
+    logoScale.value = withSpring(1, { damping: 15, stiffness: 100 });
+    formOpacity.value = withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) });
+
+    // Continuous bloom effect
+    bloomEffect.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 3000, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0, { duration: 3000, easing: Easing.inOut(Easing.sin) })
+      ),
+      -1,
+      true
+    );
+
+    // Occasional glitch effect
+    const startGlitch = () => {
+      glitchOffset.value = withSequence(
+        withTiming(2, { duration: 100, easing: Easing.linear }),
+        withTiming(-1, { duration: 50, easing: Easing.linear }),
+        withTiming(0, { duration: 100, easing: Easing.linear })
+      );
+    };
+
+    const glitchInterval = setInterval(() => {
+      if (Math.random() > 0.7) startGlitch();
+    }, 5000);
+
+    return () => clearInterval(glitchInterval);
+  }, []);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -43,137 +96,229 @@ const LoginScreen = ({ navigation }) => {
     }
   };
 
+  // Animated styles
+  const bloomAnimatedStyle = useAnimatedStyle(() => ({
+    shadowOpacity: interpolate(
+      bloomEffect.value,
+      [0, 1],
+      [0.3, 0.9],
+      'clamp'
+    ),
+    shadowRadius: interpolate(
+      bloomEffect.value,
+      [0, 1],
+      [20, 50],
+      'clamp'
+    ),
+  }));
+
+  const glitchAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: interpolate(
+          glitchOffset.value,
+          [-1, 0, 1, 2],
+          [-4, 0, 3, -2],
+          'clamp'
+        ),
+      },
+    ],
+  }));
+
+  const logoAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: logoScale.value }],
+  }));
+
+  const formAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: formOpacity.value,
+  }));
+
   return (
-    <LinearGradient
-      colors={colors.gradients.purple}
+    <KeyboardAvoidingView
       style={styles.container}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <StatusBar barStyle="light-content" />
-      <KeyboardAvoidingView
-        style={styles.keyboardView}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      
+      {/* Animated Background with Violet Bloom */}
+      <LinearGradient
+        colors={colors.gradients.bloom}
+        style={[styles.background, bloomAnimatedStyle]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
       >
+        {/* Floating Particles Background */}
+        <Animated.View style={styles.particlesContainer}>
+          {[...Array(6)].map((_, i) => (
+            <Animated.View
+              key={i}
+              entering={FadeInUp.delay(i * 200).springify()}
+              style={[
+                styles.particle,
+                { 
+                  top: `${10 + Math.random() * 80}%`,
+                  left: `${10 + Math.random() * 80}%`,
+                }
+              ]}
+            >
+              <LinearGradient
+                colors={colors.gradients.glassAccent}
+                style={styles.particleGradient}
+              />
+            </Animated.View>
+          ))}
+        </Animated.View>
+
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
-          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          {/* Decorative circles */}
-          <View style={styles.circle1} />
-          <View style={styles.circle2} />
-          
-          <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <LinearGradient
-                colors={['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.1)']}
-                style={styles.logoGradient}
-              >
-                <Ionicons name="school" size={50} color="#fff" />
-              </LinearGradient>
-            </View>
-            <Text style={styles.title}>Student Market</Text>
-            <Text style={styles.subtitle}>Marketplace-ul tău universitar</Text>
-          </View>
-
-          <BlurView intensity={20} tint="light" style={styles.formContainer}>
-            <View style={styles.form}>
-              <View style={styles.inputContainer}>
-                <Ionicons name="mail-outline" size={20} color={colors.primary} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Email universitar"
-                  placeholderTextColor={colors.text.light}
-                  value={email}
-                  onChangeText={setEmail}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  editable={!loading}
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Ionicons name="lock-closed-outline" size={20} color={colors.primary} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Parolă"
-                  placeholderTextColor={colors.text.light}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  editable={!loading}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons 
-                    name={showPassword ? "eye-outline" : "eye-off-outline"} 
-                    size={20} 
-                    color={colors.primary} 
-                  />
-                </TouchableOpacity>
-              </View>
-
-              <TouchableOpacity
-                onPress={handleLogin}
-                disabled={loading}
-                activeOpacity={0.8}
-              >
-                <LinearGradient
-                  colors={loading ? colors.gradients.light : colors.gradients.secondary}
-                  style={styles.button}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                >
-                  {loading ? (
-                    <ActivityIndicator color="#fff" />
-                  ) : (
-                    <>
-                      <Text style={styles.buttonText}>Conectează-te</Text>
-                      <Ionicons name="arrow-forward" size={20} color="#fff" style={{ marginLeft: 8 }} />
-                    </>
-                  )}
-                </LinearGradient>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.forgotPassword}
-                onPress={() => Alert.alert('Info', 'Funcționalitate în dezvoltare')}
-              >
-                <Text style={styles.forgotPasswordText}>Ai uitat parola?</Text>
-              </TouchableOpacity>
-            </View>
-          </BlurView>
-
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Nu ai cont?</Text>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('SignUp')}
-              disabled={loading}
+          {/* Animated Logo Section */}
+          <Animated.View 
+            style={[styles.logoContainer, logoAnimatedStyle]}
+            entering={BounceIn.delay(200)}
+          >
+            <LinearGradient
+              colors={colors.gradients.glassmorphism}
+              style={styles.logoBackground}
             >
-              <Text style={styles.signUpLink}>Înregistrează-te acum</Text>
-            </TouchableOpacity>
-          </View>
+              <BlurView intensity={30} tint="light" style={styles.logoBlur}>
+                <Ionicons name="storefront" size={60} color={colors.text.white} />
+              </BlurView>
+            </LinearGradient>
+            
+            <Animated.Text 
+              style={[styles.logoText, glitchAnimatedStyle]}
+              entering={SlideInRight.delay(400)}
+            >
+              Student Market
+            </Animated.Text>
+            <Animated.Text 
+              style={styles.logoSubtext}
+              entering={FadeInUp.delay(600)}
+            >
+              Conectează, Cumpără, Vinde
+            </Animated.Text>
+          </Animated.View>
 
-          <View style={styles.socialContainer}>
-            <Text style={styles.orText}>sau continuă cu</Text>
-            <View style={styles.socialButtons}>
-              <TouchableOpacity style={styles.socialButton}>
-                <Ionicons name="logo-google" size={24} color="#DB4437" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.socialButton}>
-                <Ionicons name="logo-apple" size={24} color="#000" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.socialButton}>
-                <Ionicons name="logo-facebook" size={24} color="#4267B2" />
-              </TouchableOpacity>
-            </View>
-          </View>
+          {/* Animated Form Container */}
+          <Animated.View 
+            style={[styles.formContainer, formAnimatedStyle]}
+            entering={FadeInDown.delay(800).springify()}
+          >
+            <BlurView intensity={20} tint="light" style={styles.formBlur}>
+              <LinearGradient
+                colors={colors.gradients.glassmorphism}
+                style={styles.formGradient}
+              >
+                <Animated.Text 
+                  style={styles.welcomeText}
+                  entering={FadeInDown.delay(1000)}
+                >
+                  Bun venit înapoi! 👋
+                </Animated.Text>
+                <Animated.Text 
+                  style={styles.subtitleText}
+                  entering={FadeInDown.delay(1100)}
+                >
+                  Conectează-te pentru a continua
+                </Animated.Text>
+
+                {/* Email Input */}
+                <Animated.View 
+                  style={styles.inputContainer}
+                  entering={FadeInDown.delay(1200)}
+                >
+                  <LinearGradient
+                    colors={colors.gradients.glassmorphism}
+                    style={styles.inputGradient}
+                  >
+                    <Ionicons name="mail-outline" size={20} color={colors.primary} style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder="Email"
+                      placeholderTextColor={colors.text.muted}
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                    />
+                  </LinearGradient>
+                </Animated.View>
+
+                {/* Password Input */}
+                <Animated.View 
+                  style={styles.inputContainer}
+                  entering={FadeInDown.delay(1300)}
+                >
+                  <LinearGradient
+                    colors={colors.gradients.glassmorphism}
+                    style={styles.inputGradient}
+                  >
+                    <Ionicons name="lock-closed-outline" size={20} color={colors.primary} style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder="Parola"
+                      placeholderTextColor={colors.text.muted}
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry={!showPassword}
+                    />
+                    <TouchableOpacity 
+                      onPress={() => setShowPassword(!showPassword)}
+                      style={styles.eyeIcon}
+                    >
+                      <Ionicons 
+                        name={showPassword ? "eye" : "eye-off"} 
+                        size={20} 
+                        color={colors.primary} 
+                      />
+                    </TouchableOpacity>
+                  </LinearGradient>
+                </Animated.View>
+
+                {/* Login Button */}
+                <Animated.View 
+                  style={styles.buttonContainer}
+                  entering={FadeInDown.delay(1400)}
+                >
+                  <TouchableOpacity 
+                    onPress={handleLogin} 
+                    disabled={loading}
+                    style={styles.loginButton}
+                  >
+                    <LinearGradient
+                      colors={loading ? colors.gradients.light : colors.gradients.accent}
+                      style={styles.loginGradient}
+                    >
+                      {loading ? (
+                        <ActivityIndicator size="small" color={colors.text.white} />
+                      ) : (
+                        <Text style={styles.loginButtonText}>Conectează-te</Text>
+                      )}
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </Animated.View>
+
+                {/* Sign Up Link */}
+                <Animated.View 
+                  style={styles.signupContainer}
+                  entering={FadeInUp.delay(1500)}
+                >
+                  <Text style={styles.signupText}>
+                    Nu ai cont?{' '}
+                    <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
+                      <Text style={styles.signupLink}>Înregistrează-te</Text>
+                    </TouchableOpacity>
+                  </Text>
+                </Animated.View>
+              </LinearGradient>
+            </BlurView>
+          </Animated.View>
         </ScrollView>
-      </KeyboardAvoidingView>
-    </LinearGradient>
+      </LinearGradient>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -181,8 +326,28 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  keyboardView: {
+  background: {
     flex: 1,
+    shadowColor: colors.glitch.primary,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 20,
+  },
+  particlesContainer: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+  },
+  particle: {
+    position: 'absolute',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    opacity: 0.3,
+  },
+  particleGradient: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
   },
   scrollContainer: {
     flexGrow: 1,
@@ -190,159 +355,148 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 40,
   },
-  circle1: {
-    position: 'absolute',
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    top: -50,
-    left: -50,
-  },
-  circle2: {
-    position: 'absolute',
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    bottom: 50,
-    right: -30,
-  },
-  header: {
+  
+  // Logo Styles
+  logoContainer: {
     alignItems: 'center',
     marginBottom: 40,
   },
-  logoContainer: {
+  logoBackground: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
     marginBottom: 20,
+    overflow: 'hidden',
   },
-  logoGradient: {
-    width: 100,
-    height: 100,
-    borderRadius: 30,
+  logoBlur: {
+    width: 120,
+    height: 120,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 10,
   },
-  title: {
-    fontSize: 36,
+  logoText: {
+    fontSize: 32,
     fontWeight: 'bold',
-    color: '#fff',
+    color: colors.text.white,
     marginBottom: 8,
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
+    letterSpacing: -1,
   },
-  subtitle: {
-    fontSize: 18,
-    color: 'rgba(255, 255, 255, 0.9)',
+  logoSubtext: {
+    fontSize: 16,
+    color: 'rgba(255,255,255,0.8)',
     textAlign: 'center',
+    fontWeight: '500',
   },
+  
+  // Form Styles
   formContainer: {
     borderRadius: 30,
     overflow: 'hidden',
-    marginBottom: 30,
+    shadowColor: colors.glitch.primary,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 15,
   },
-  form: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    padding: 25,
+  formBlur: {
+    borderRadius: 30,
+    overflow: 'hidden',
+  },
+  formGradient: {
+    padding: 30,
     borderRadius: 30,
   },
+  welcomeText: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: colors.text.white,
+    textAlign: 'center',
+    marginBottom: 8,
+    textShadowColor: 'rgba(0,0,0,0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  subtitleText: {
+    fontSize: 16,
+    color: 'rgba(255,255,255,0.8)',
+    textAlign: 'center',
+    marginBottom: 30,
+    fontWeight: '500',
+  },
+  
+  // Input Styles
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.gray[50],
-    borderRadius: 15,
     marginBottom: 20,
-    paddingHorizontal: 15,
-    height: 55,
-    borderWidth: 1,
-    borderColor: 'rgba(102, 126, 234, 0.1)',
   },
-  inputIcon: {
-    marginRight: 10,
+  inputGradient: {
+    borderRadius: 15,
+    overflow: 'hidden',
   },
-  input: {
+  textInput: {
     flex: 1,
+    paddingVertical: 15,
+    paddingHorizontal: 50,
     fontSize: 16,
     color: colors.text.primary,
+    fontWeight: '500',
+    backgroundColor: 'rgba(255,255,255,0.95)',
+  },
+  inputIcon: {
+    position: 'absolute',
+    left: 15,
+    top: 15,
+    zIndex: 1,
   },
   eyeIcon: {
+    position: 'absolute',
+    right: 15,
+    top: 15,
+    zIndex: 1,
     padding: 5,
   },
-  button: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 55,
-    borderRadius: 15,
+  
+  // Button Styles
+  buttonContainer: {
     marginTop: 10,
-    shadowColor: colors.secondary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
-    elevation: 8,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  forgotPassword: {
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  forgotPasswordText: {
-    color: colors.primary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 30,
-  },
-  footerText: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 16,
-    marginRight: 8,
-  },
-  signUpLink: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  socialContainer: {
-    alignItems: 'center',
-  },
-  orText: {
-    color: 'rgba(255, 255, 255, 0.7)',
-    fontSize: 14,
     marginBottom: 20,
   },
-  socialButtons: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 15,
-  },
-  socialButton: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginHorizontal: 8,
-    shadowColor: '#000',
+  loginButton: {
+    borderRadius: 15,
+    overflow: 'hidden',
+    shadowColor: colors.glitch.secondary,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.4,
     shadowRadius: 8,
     elevation: 5,
+  },
+  loginGradient: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loginButtonText: {
+    color: colors.text.white,
+    fontSize: 18,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+  },
+  
+  // Signup Link Styles
+  signupContainer: {
+    alignItems: 'center',
+  },
+  signupText: {
+    fontSize: 16,
+    color: 'rgba(255,255,255,0.8)',
+    fontWeight: '500',
+  },
+  signupLink: {
+    color: colors.text.white,
+    fontWeight: 'bold',
+    textDecorationLine: 'underline',
   },
 });
 
